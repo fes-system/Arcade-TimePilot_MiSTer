@@ -1,0 +1,273 @@
+{
+  "expression": "BSD-3-Clause AND GPL-3.0-or-later AND MIT",
+  "files": [
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Sorgelig"
+      ],
+      "license": "MIT",
+      "path": "Arcade-TimePilot.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/TimePilot.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace, Artemio Urbina & RTLEngineering"
+      ],
+      "license": "MIT",
+      "path": "rtl/TimePilot_CPU.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/TimePilot_SND.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_ALU.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_MCode.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_Pack.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig",
+        "Copyright (c) 2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80_Reg.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80/T80s.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2020, 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k082.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2020, 2021 Ace & ElectronAsh"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k083.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k501.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2020, 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k502.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2020, 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k503.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k526.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2021 Ace"
+      ],
+      "license": "MIT",
+      "path": "rtl/custom/k528.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2021 Alan Steremberg",
+        "Copyright (c) 2021 Jim Gregory"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/hiscore.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/jtframe_frac_cen.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2021 Jim Gregory"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/pause.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/ram_rom/dpram_dc.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2019, 2020 Kitrinx (aka Rysha)"
+      ],
+      "license": "MIT",
+      "path": "rtl/ram_rom/rom_loader.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/ram_rom/spram.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2019 Gregory Hogan (Soltan_G42)"
+      ],
+      "license": "MIT",
+      "path": "rtl/sound/Filters/audio_iir_filter.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2019 Gregory Hogan (Soltan_G42)"
+      ],
+      "license": "MIT",
+      "path": "rtl/sound/Filters/tp_lpf_heavy.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2019 Gregory Hogan (Soltan_G42)"
+      ],
+      "license": "MIT",
+      "path": "rtl/sound/Filters/tp_lpf_light.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2019 Gregory Hogan (Soltan_G42)"
+      ],
+      "license": "MIT",
+      "path": "rtl/sound/Filters/tp_lpf_medium.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/filter/jt49_dcrm2.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_bus.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_cen.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_eg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_exp.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sound/jt49/hdl/jt49_noise.v"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "Arcade-TimePilot",
+  "root_licence_files": []
+}
