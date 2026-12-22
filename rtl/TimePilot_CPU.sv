@@ -64,6 +64,42 @@ module TimePilot_CPU
 	input         hs_write
 );
 
+// FES: declared here, before their first use. Quartus Pro keeps the one-bit
+// implicit net of a name used first and drops a later declaration's connection.
+wire [3:0] sprite_lbuff0_D;
+wire hblk;
+wire vblk, vblank_irq_en, h256;
+wire cen_6m;
+wire n_cs_rom1, n_cs_rom2, n_cs_rom3, n_cs_k501, n_cs_vram_wram, n_cs_spriteram0, n_cs_spriteram1;
+wire [15:0] z80_A;
+wire n_wait, n_ram_write, n_k501_enable;
+wire [7:0] z80_Dout;
+wire cen_3m;
+reg cs_soundirq = 0;
+reg n_nmi = 1;
+wire [7:0] z80_Din;
+wire [8:0] h_cnt;
+wire [7:0] k501_Din;
+wire [7:0] eprom1_D;
+wire [7:0] eprom2_D;
+wire [7:0] eprom3_D;
+wire vram_wram_sel;
+wire n_vram_wram_wr;
+wire [7:0] vram_D;
+wire [7:0] wram_D;
+wire n_spriteram0_wr;
+wire [15:0] spriteram_D;
+wire n_spriteram1_wr;
+wire [7:0] v_cnt;
+wire [10:0] vram_wram_A;
+reg v1l, v2l, v4l, cra, tile_hflip, tile_vflip;
+wire [12:0] tilerom_A;
+wire [7:0] tile_lut_A;
+wire [12:0] spriterom_A;
+reg sprite_lbuff_en, sprite_k083_flip;
+wire [7:0] sprite_lut_A;
+wire [3:0] sprite_lbuff1_D;
+
 //------------------------------------------------------- Signal outputs -------------------------------------------------------//
 
 //Assign active high HBlank and VBlank outputs
@@ -107,14 +143,12 @@ always_ff @(posedge clk_49m) begin
 	div <= div + 4'd1;
 end
 wire cen_12m = !div[1:0];
-wire cen_6m = !div[2:0];
-wire cen_3m = !div;
+assign cen_6m = !div[2:0];
+assign cen_3m = !div;
 
 //------------------------------------------------------------ CPUs ------------------------------------------------------------//
 
 //Primary CPU - Zilog Z80 (uses T80s version of the T80 soft core)
-wire [15:0] z80_A;
-wire [7:0] z80_Dout;
 wire n_mreq, n_rd, n_rfsh;
 T80s E3
 (
@@ -132,7 +166,8 @@ T80s E3
 );
 //Address decoding for Z80
 //Most of the decoding is handled by the Konami 526 (82S153 PLA) - instantiate an instance of this IC here
-wire n_cs_rom1, n_cs_rom2, n_cs_rom3, n_cs_k501, n_cs_vram_wram, n_cs_spriteram0, n_cs_spriteram1;
+// FES: named, as Quartus Pro does not take a constant on an output port.
+wire n_cs_rom4_unused;
 k526 E1
 (
 	.MREQ(n_mreq),
@@ -147,10 +182,9 @@ k526 E1
 	.SPRAM1(n_cs_spriteram1),
 	.WRAM(n_cs_vram_wram),
 	.K501(n_cs_k501),
-	.ROM({1'bZ, n_cs_rom3, n_cs_rom2, n_cs_rom1})
+	.ROM({n_cs_rom4_unused, n_cs_rom3, n_cs_rom2, n_cs_rom1})
 );
 //The rest of the decoding is handled by the Konami 501 custom chip - instantiate an instance of this IC here
-wire n_wait, n_ram_write, n_k501_enable;
 wire [7:0] k501_D, k501_Dout;
 k501 C3
 (
@@ -171,7 +205,7 @@ k501 C3
 wire cs_beam = (~n_cs_k501 & z80_A[14]) & (z80_A[13:12] == 2'b00) & (z80_A[9:8] == 2'b00) & n_ram_write;
 wire cs_mainlatch = (~n_cs_k501 & z80_A[14]) & (z80_A[13:12] == 2'b00) & (z80_A[9:8] == 2'b11) & ~n_ram_write;
 //Multiplex data inputs to Z80
-wire [7:0] z80_Din = ~n_cs_rom1 ? eprom1_D:
+assign z80_Din = ~n_cs_rom1 ? eprom1_D:
                      ~n_cs_rom2 ? eprom2_D:
                      ~n_cs_rom3 ? eprom3_D:
                      ~n_cs_k501 ? k501_Dout:
@@ -179,7 +213,6 @@ wire [7:0] z80_Din = ~n_cs_rom1 ? eprom1_D:
 
 //Game ROMs
 //ROM 1/3
-wire [7:0] eprom1_D;
 eprom_1 H2
 (
 	.ADDR(z80_A[12:0]),
@@ -192,7 +225,6 @@ eprom_1 H2
 	.WR(ioctl_wr)
 );
 //ROM 2/3
-wire [7:0] eprom2_D;
 eprom_2 H3
 (
 	.ADDR(z80_A[12:0]),
@@ -205,7 +237,6 @@ eprom_2 H3
 	.WR(ioctl_wr)
 );
 //ROM 3/3
-wire [7:0] eprom3_D;
 eprom_3 H4
 (
 	.ADDR(z80_A[12:0]),
@@ -219,7 +250,7 @@ eprom_3 H4
 );
 
 //Multiplex data input to Konami 501 data bus passthrough
-wire [7:0] k501_Din = (~n_cs_vram_wram & ~vram_wram_sel & n_vram_wram_wr) ? vram_D:
+assign k501_Din = (~n_cs_vram_wram & ~vram_wram_sel & n_vram_wram_wr) ? vram_D:
                       (~n_cs_vram_wram & vram_wram_sel & n_vram_wram_wr)  ? wram_D:
                       (~n_cs_spriteram0 & n_spriteram0_wr)                ? spriteram_D[7:0]:
                       (~n_cs_spriteram1 & n_spriteram1_wr)                ? spriteram_D[15:8]:
@@ -228,7 +259,6 @@ wire [7:0] k501_Din = (~n_cs_vram_wram & ~vram_wram_sel & n_vram_wram_wr) ? vram
                       8'hFF;
 
 //Z80 work RAM
-wire [7:0] wram_D;
 dpram_dc #(.widthad_a(11)) F9
 (
 	.clock_a(clk_49m),
@@ -244,7 +274,6 @@ dpram_dc #(.widthad_a(11)) F9
 	.q_b(hs_data_out)
 );
 //VRAM
-wire [7:0] vram_D;
 spram #(8, 11) F10
 (
 	.clk(clk_49m),
@@ -254,13 +283,12 @@ spram #(8, 11) F10
 	.q(vram_D)
 );
 //Generate select line and write enable for work RAM/VRAM
-wire vram_wram_sel = z80_A[11] & ~h_cnt[1];
-wire n_vram_wram_wr = n_cs_vram_wram | n_ram_write;
+assign vram_wram_sel = z80_A[11] & ~h_cnt[1];
+assign n_vram_wram_wr = n_cs_vram_wram | n_ram_write;
 
 //Main latch
 reg nmi_mask = 0;
 reg flip = 0;
-reg cs_soundirq = 0;
 reg pixel_en = 0;
 always_ff @(posedge clk_49m) begin
 	if(!reset) begin
@@ -281,7 +309,6 @@ always_ff @(posedge clk_49m) begin
 end
 
 //Generate VBlank NMI for Z80
-reg n_nmi = 1;
 always_ff @(posedge clk_49m) begin
 	if(cen_6m) begin
 		if(!nmi_mask)
@@ -294,9 +321,6 @@ end
 //-------------------------------------------------------- Video timing --------------------------------------------------------//
 
 //Konami 082 custom chip - responsible for all video timings
-wire vblk, vblank_irq_en, h256;
-wire [8:0] h_cnt;
-wire [7:0] v_cnt;
 k082 F5
 (
 	.reset(1),
@@ -365,7 +389,7 @@ wire [7:0] vcnt_x = vcnt_lat ^ {8{~flip}};
 //--------------------------------------------------------- Tile layer ---------------------------------------------------------//
 
 //Generate addresses for VRAM
-wire [10:0] vram_wram_A = h_cnt[1] ? {h_cnt[2], vcnt_x[7:3], hcnt_x[7:3]} : z80_A[10:0];
+assign vram_wram_A = h_cnt[1] ? {h_cnt[2], vcnt_x[7:3], hcnt_x[7:3]} : z80_A[10:0];
 
 //LDO, labelled D1 in the Time Pilot schematics, signals to the tilemap logic when to latch tilemap codes from VRAM.  It pulses
 //low when the lower 3 bits of the horizontal counter are all 1, then on the rising edge, tilemap codes are latched.
@@ -422,7 +446,6 @@ end
 
 //Generate address lines A1 - A3 of tilemap ROMs, CRA and tile flip attributes on the falling edge of horizontal
 //counter bit 2
-reg v1l, v2l, v4l, cra, tile_hflip, tile_vflip;
 reg old_h4;
 always_ff @(posedge clk_49m) begin
 	old_h4 <= h_cnt[2];
@@ -442,7 +465,6 @@ assign tilerom_A[11:4] = tile_code[7:0];
 assign tilerom_A[3:0] = {hcnt_x[2] ^ tile_hflip, v4l ^ tile_vflip, v2l ^ tile_vflip, v1l ^ tile_vflip};
 
 //Tilemap ROM
-wire [12:0] tilerom_A;
 wire [7:0] eprom4_D;
 eprom_4 F11
 (
@@ -468,7 +490,6 @@ k083 F12
 );
 
 //Tilemap lookup PROM
-wire [7:0] tile_lut_A;
 assign tile_lut_A[7] = 0;
 assign tile_lut_A[6] = tilemap_en;
 assign tile_lut_A[5:2] = tile_color;
@@ -488,11 +509,10 @@ tile_lut_prom E12
 //-------------------------------------------------------- Sprite layer --------------------------------------------------------//
 
 //Generate write enables for sprite RAM (active low)
-wire n_spriteram0_wr = n_cs_spriteram0 | n_ram_write;
-wire n_spriteram1_wr = n_cs_spriteram1 | n_ram_write;
+assign n_spriteram0_wr = n_cs_spriteram0 | n_ram_write;
+assign n_spriteram1_wr = n_cs_spriteram1 | n_ram_write;
 
 //Sprite RAM
-wire [15:0] spriteram_D;
 wire [7:0] spriteram_A = h_cnt[1] ? {2'b00, h_cnt[7], (h_cnt[8] ^ h_cnt[7]), h_cnt[6:4], h_cnt[2]} : z80_A[7:0];
 //Bank 0 (lower 4 bits)
 spram #(4, 8) D7
@@ -562,7 +582,6 @@ end
 assign spriterom_A[12:6] = sprite_code[6:0];
 
 //Sprite ROMs
-wire [12:0] spriterom_A;
 //ROM 1/2
 wire [7:0] eprom5_D;
 eprom_5 C10
@@ -607,7 +626,6 @@ k083 C12
 
 //Latch sprite color information, enable for sprite line buffer, sprite 083 flip at every 12 pixels
 reg [5:0] sprite_color = 6'd0;
-reg sprite_lbuff_en, sprite_k083_flip;
 always_ff @(posedge clk_49m) begin
 	if(cen_6m) begin
 		if(h_cnt[3:0] == 4'b1011) begin
@@ -622,7 +640,6 @@ end
 assign sprite_lut_A[7:2] = sprite_color;
 
 //Sprite lookup PROM
-wire [7:0] sprite_lut_A;
 wire [3:0] sprite_lut_D;
 sprite_lut_prom E9
 (
@@ -758,7 +775,6 @@ wire cs_sprite_lbuff0 = ~(sprite_lbuff_en & sprite_lbuff_sel);
 wire cs_sprite_lbuff1 = ~(sprite_lbuff_en & ~sprite_lbuff_sel);
 
 //Sprite line buffer bank 0
-wire [3:0] sprite_lbuff0_D;
 spram #(4, 8) B7
 (
 	.clk(clk_49m),
@@ -769,7 +785,6 @@ spram #(4, 8) B7
 );
 
 //Sprite line buffer bank 1
-wire [3:0] sprite_lbuff1_D;
 spram #(4, 8) C7
 (
 	.clk(clk_49m),
@@ -782,7 +797,7 @@ spram #(4, 8) C7
 //----------------------------------------------------- Final video output -----------------------------------------------------//
 
 //Generate HBlank (active high) while the horizontal counter is between 141 and 268
-wire hblk = (h_cnt > 140 && h_cnt < 269);
+assign hblk = (h_cnt > 140 && h_cnt < 269);
 
 //Multiplex tile and sprite data
 wire tile_sprite_sel = (tilemap_en | sprite_D[4]);
@@ -799,11 +814,13 @@ end
 wire [4:0] color_A = {tile_sprite_sel, pixel_D};
 //Red & green (bits 1 and 0)
 wire [4:0] prom_red, prom_green;
+// FES: named, as Quartus Pro does not take a constant on an output port.
+wire prom_bit0_unused;
 color_prom_1 B5
 (
 	.ADDR(color_A),
 	.CLK(clk_49m),
-	.DATA({prom_green[1:0], prom_red, 1'bZ}),
+	.DATA({prom_green[1:0], prom_red, prom_bit0_unused}),
 	.ADDR_DL(ioctl_addr),
 	.CLK_DL(clk_49m),
 	.DATA_IN(ioctl_data),
