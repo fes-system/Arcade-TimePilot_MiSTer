@@ -55,6 +55,20 @@ module TimePilot_SND
 	//an FPGA implementation)
 );
 
+// FES: declared here, before their first use. Quartus Pro keeps the one-bit
+// implicit net of a name used first and drops a later declaration's connection.
+wire [7:0] controls_dip1;
+reg n_irq = 1;
+wire [7:0] sound_Din;
+wire [7:0] eprom7_D;
+wire [7:0] sndram_D;
+wire ay1_bdir;
+wire ay1_bc1;
+wire [7:0] ay1_D;
+wire ay2_bdir;
+wire ay2_bc1;
+wire [7:0] ay2_D;
+
 //------------------------------------------------------- Signal outputs -------------------------------------------------------//
 
 //Multiplex controls and DIP switches to be output to CPU board
@@ -77,12 +91,15 @@ wire cen_dcrm = !div;
 wire [9:0] sound_cen_n = underclock ? 10'd31 : 10'd30;
 wire [9:0] sound_cen_m = underclock ? 10'd843 : 10'd824;
 wire cen_1m79, cen_timer;
+// FES: named, as Quartus Pro does not take a constant on an output port.
+wire [7:0] cen_unused;
 jtframe_frac_cen #(10) sound_cen
 (
+	.rst(1'b0), // FES: jotego's current file, which adds this port and a licence
 	.clk(clk_49m),
 	.n(sound_cen_n),
 	.m(sound_cen_m),
-	.cen({cen_timer, 8'bZZZZZZZZ, cen_1m79})
+	.cen({cen_timer, cen_unused, cen_1m79})
 );
 
 //------------------------------------------------------------ CPU -------------------------------------------------------------//
@@ -116,15 +133,13 @@ wire cs_ay2_1 = (~n_mreq & n_rfsh & (sound_A[15:12] == 4'b0110));
 wire cs_ay2_2 = (~n_mreq & n_rfsh & (sound_A[15:12] == 4'b0111));
 wire cs_lpf = ~(n_wr | ~sound_A[15]);
 //Multiplex data input to Z80
-wire [7:0] sound_Din =
-		cs_soundrom           ? eprom7_D:
+assign sound_Din = cs_soundrom           ? eprom7_D:
 		(cs_soundram & n_wr)  ? sndram_D:
 		(~ay1_bdir & ay1_bc1) ? ay1_D:
 		(~ay2_bdir & ay2_bc1) ? ay2_D:
 		8'hFF;
 
 //Sound ROM
-wire [7:0] eprom7_D;
 eprom_7 A6
 (
 	.ADDR(sound_A[12:0]),
@@ -138,7 +153,6 @@ eprom_7 A6
 );
 
 //Sound RAM (lower 4 bits)
-wire [7:0] sndram_D;
 spram #(4, 10) A2
 (
 	.clk(clk_49m),
@@ -160,7 +174,6 @@ spram #(4, 10) A3
 
 //Generate Z80 interrupts
 wire irq_clr = (~reset | ~(n_iorq | n_m1));
-reg n_irq = 1;
 always_ff @(posedge clk_49m or posedge irq_clr) begin
 	if(irq_clr)
 		n_irq <= 1;
@@ -171,7 +184,7 @@ end
 //--------------------------------------------------- Controls & DIP switches --------------------------------------------------//
 
 //Multiplex player inputs and DIP switch bank 1
-wire [7:0] controls_dip1 = ({cpubrd_A6, cpubrd_A5} == 2'b00) ? {3'b111, start_buttons, btn_service, coin}:
+assign controls_dip1 = ({cpubrd_A6, cpubrd_A5} == 2'b00) ? {3'b111, start_buttons, btn_service, coin}:
                            ({cpubrd_A6, cpubrd_A5} == 2'b01) ? {3'b111, p1_fire, p1_joystick[1:0], p1_joystick[3:2]}:
                            ({cpubrd_A6, cpubrd_A5} == 2'b10) ? {3'b111, p2_fire, p2_joystick[1:0], p2_joystick[3:2]}:
                            ({cpubrd_A6, cpubrd_A5} == 2'b11) ? dip_sw[7:0]:
@@ -180,14 +193,14 @@ wire [7:0] controls_dip1 = ({cpubrd_A6, cpubrd_A5} == 2'b00) ? {3'b111, start_bu
 //--------------------------------------------------------- Sound chips --------------------------------------------------------//
 
 //Generate BC1 and BDIR signals for both AY-3-8910s
-wire ay1_bdir = ~(~cs_ay1_2 & (n_wr | ~cs_ay1_1));
-wire ay1_bc1 = ~(~cs_ay1_2 & (n_rd | ~cs_ay1_1));
-wire ay2_bdir = ~(~cs_ay2_2 & (n_wr | ~cs_ay2_1));
-wire ay2_bc1 = ~(~cs_ay2_2 & (n_rd | ~cs_ay2_1));
+assign ay1_bdir = ~(~cs_ay1_2 & (n_wr | ~cs_ay1_1));
+assign ay1_bc1 = ~(~cs_ay1_2 & (n_rd | ~cs_ay1_1));
+assign ay2_bdir = ~(~cs_ay2_2 & (n_wr | ~cs_ay2_1));
+assign ay2_bc1 = ~(~cs_ay2_2 & (n_rd | ~cs_ay2_1));
 
 //AY-3-8910 timer (code adapted from MiSTer-X's Gyruss core, which uses an identical timer)
 reg [3:0] timer_sel;
-wire [3:0] timer_val;
+logic [3:0] timer_val; // FES: logic, as always_comb drives it
 always_comb begin
 	case(timer_sel)
 		0: timer_val = 4'h0;
@@ -221,7 +234,6 @@ always_ff @(posedge clk_49m) begin
 end
 
 //Sound chip 1 (AY-3-8910 - uses JT49 by Jotego)
-wire [7:0] ay1_D;
 wire [7:0] ay1A_raw, ay1B_raw, ay1C_raw;
 jt49_bus #(.COMP(3'b100)) F7
 (
@@ -241,7 +253,6 @@ jt49_bus #(.COMP(3'b100)) F7
 );
 
 //Sound chip 2 (AY-3-8910 - uses JT49 by Jotego)
-wire [7:0] ay2_D;
 wire [7:0] ay2A_raw, ay2B_raw, ay2C_raw;
 jt49_bus #(.COMP(3'b100)) F8
 (
@@ -317,7 +328,8 @@ jt49_dcrm2 #(16) dcrm_ay2C
 //Model this here (the PCB handles this via 3 74HC4066 switching ICs located at A2, A3 and A4)
 wire signed [15:0] ay1A_light, ay1A_med, ay1A_heavy, ay1B_light, ay1B_med, ay1B_heavy, ay1C_light, ay1C_med, ay1C_heavy;
 wire signed [15:0] ay2A_light, ay2A_med, ay2A_heavy, ay2B_light, ay2B_med, ay2B_heavy, ay2C_light, ay2C_med, ay2C_heavy;
-wire signed [15:0] ay1A_sound, ay1B_sound, ay1C_sound, ay2A_sound, ay2B_sound, ay2C_sound;
+// FES: logic, as always_comb drives them
+logic signed [15:0] ay1A_sound, ay1B_sound, ay1C_sound, ay2A_sound, ay2B_sound, ay2C_sound;
 tp_lpf_light ay1A_lpf_light
 (
 	.clk(clk_49m),
