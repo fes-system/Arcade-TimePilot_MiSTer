@@ -89,6 +89,8 @@ wire [7:0] sprite_sum = OB + VCNT;
 //Sprite select signal
 wire sprite_sel = ~(&sprite_sum[7:4]);
 
+//FES: defined here, because the FES shell does not take the project file's macros: H4 is not a clock
+`define MISTER_K503
 //Latch sprite flip attributes and sprite information on each edge of H4, flip attributes on the positive edge,
 //sprite information on the falling edge
 //If the macro MISTER_K503 is defined, use alternate logic with a dedicated clock input, otherwise latch directly
