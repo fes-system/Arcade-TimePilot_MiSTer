@@ -11,6 +11,9 @@ an upstream file is marked `FES:` with its reason.
   under GPL-3.0-or-later. Upstream's VHDL files carry no licence, and
   `dpram_dc` wraps an Altera RAM mode that the Agilex 5 does not have. Both
   ports use one clock, as every instance here does.
+  `dpram_dc_2w`, in the same file, is for a RAM written from both ports: it
+  leaves a read of a word that the other port is writing undefined, as
+  upstream's settings did, so that Quartus Pro can use block RAM.
 - `rtl/jtframe_frac_cen.v` is jotego's current file, under GPL-3.0-or-later.
   Upstream's older copy carries no licence.
 - The "60Hz Adjust" option is gone, with its PLL retuning. It slowed the game
@@ -22,6 +25,9 @@ an upstream file is marked `FES:` with its reason.
   Pro refuses or mistypes them otherwise.
 - `rtl/cpu/T80/T80.vhd` spells out a nine-bit mask that upstream wrote with
   four bits, and `T80s.vhd` instantiates with `entity work.T80`.
+- `rtl/custom/k503.sv` defines `MISTER_K503` itself. Upstream sets it in the
+  project file, whose macros the FES build does not take, and without it the
+  sprite logic is clocked by a pixel counter bit.
 
 The FES shell supplies `arcade_video`, `arcade_sync_fix` and `screen_rotate`,
 and FES turns the picture itself, so upstream's `sys/` versions and its DDR3

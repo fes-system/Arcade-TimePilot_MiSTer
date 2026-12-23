@@ -259,7 +259,7 @@ assign k501_Din = (~n_cs_vram_wram & ~vram_wram_sel & n_vram_wram_wr) ? vram_D:
                       8'hFF;
 
 //Z80 work RAM
-dpram_dc #(.widthad_a(11)) F9
+dpram_dc_2w #(.widthad_a(11)) F9 //FES: written from both ports
 (
 	.clock_a(clk_49m),
 	.wren_a(~n_cs_vram_wram & vram_wram_sel & ~n_vram_wram_wr),
