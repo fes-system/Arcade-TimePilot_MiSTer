@@ -104,7 +104,9 @@ localparam CONF_STR = {
 	"-;",
 	"R0,Reset;",
 	"J1,Fire,Start P1,Coin,Start P2,Pause;",
-	"jn,B,Start,R,Select,L;",
+	// FES: a pad's A, B, X, Y are its bottom, right, left and top buttons, so the
+	// one fire button is the bottom one. Upstream: B.
+	"jn,A,Start,R,Select,L;",
 	"V,v",`BUILD_DATE
 };
 
