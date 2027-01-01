@@ -1,3 +1,19 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the arcade game Time Pilot as `mister.timepilot`, from [MiSTer-devel/Arcade-TimePilot_MiSTer](https://github.com/MiSTer-devel/Arcade-TimePilot_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- **Cleaned history.** Upstream's history holds the game's ROMs. `master` here is the same history without them, so this is not a GitHub fork.
+- Fire is the pad's bottom button.
+- The RAMs are replaced and the clock divider updated, for their licences.
+- The game runs at its own speed: the "60Hz Adjust" option is gone.
+- High scores are not saved. The game ROMs are not in this repository: you supply your own MAME set.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # Time Pilot for [MiSTer](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
 An FPGA implementation of Time Pilot for the MiSTer platform
 

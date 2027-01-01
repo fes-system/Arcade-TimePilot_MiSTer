@@ -36,6 +36,8 @@ with their old id.
 - `rtl/custom/k503.sv` defines `MISTER_K503` itself. Upstream sets it in the
   project file, whose macros the FES build does not take, and without it the
   sprite logic is clocked by a pixel counter bit.
+- Pad: fire is the bottom button (A). Coin is R, and Start and Select start one
+  and two players.
 
 The FES shell supplies `arcade_video`, `arcade_sync_fix` and `screen_rotate`,
 and FES turns the picture itself, so upstream's `sys/` versions and its DDR3
